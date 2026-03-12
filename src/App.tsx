@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 
-const GOOGLE_SHEETS_WEBHOOK_URL = "PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE";
+const GOOGLE_SHEETS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbwh6fUDQ8QARTAc4uC37-hYQzo3lfGc-xb6PHKeqpQEB_Q3oPWhwCSPL6QAlNZV9gvGTw/exec";
 const TEACHER_REVIEW_CODE = "HCASC-ADMIN";
 const QUESTION_TIME_LIMIT_SECONDS = 12;
 

@@ -673,7 +673,18 @@ export default function HCASCDiagnosticQuiz() {
                 </div>
                 <div style={styles.buttonRow}>
                   <button type="button" onClick={exportResults} style={styles.primaryButton}>Download Results JSON</button>
-                  <button type="button" onClick={() => setTeacherModeUnlocked((v) => !v)} style={styles.secondaryButton}>{teacherModeUnlocked ? "Lock" : "Teacher"} Review Mode</button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (teacherModeUnlocked) {
+                        setTeacherModeUnlocked(false);
+                        setShowReview(false);
+                      }
+                    }}
+                    style={styles.secondaryButton}
+                  >
+                    {teacherModeUnlocked ? "Lock Teacher Review" : "Teacher Review Locked"}
+                  </button>
                   <button type="button" onClick={resetQuiz} style={styles.secondaryButton}>Restart</button>
                 </div>
                 {teacherModeUnlocked ? (
@@ -684,6 +695,7 @@ export default function HCASCDiagnosticQuiz() {
                 ) : (
                   <div style={styles.statBox}>
                     <div style={{ fontWeight: 700, marginBottom: "10px" }}>Teacher-only review</div>
+                    <div style={{ color: "#64748b", marginBottom: "10px", lineHeight: 1.5 }}>Enter the teacher code below to unlock the review log for this completed attempt.</div>
                     <div style={styles.smallGrid}>
                       <input style={styles.input} value={reviewCodeInput} onChange={(e) => setReviewCodeInput(e.target.value)} placeholder="Enter teacher review code" />
                       <button
@@ -741,3 +753,4 @@ export default function HCASCDiagnosticQuiz() {
     </div>
   );
 }
+

@@ -188,11 +188,11 @@ function groupByCategory(results: ResponseRecord[]): Record<string, CategoryStat
 async function sendResultsToGoogleSheets(payload: unknown) {
   if (!GOOGLE_SHEETS_WEBHOOK_URL || GOOGLE_SHEETS_WEBHOOK_URL.includes("PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE")) return { ok: false, skipped: true };
   try {
-    const response = await fetch(GOOGLE_SHEETS_WEBHOOK_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
+   const response = await fetch(GOOGLE_SHEETS_WEBHOOK_URL, {
+  method: "POST",
+  headers: { "Content-Type": "text/plain;charset=utf-8" },
+  body: JSON.stringify(payload),
+});
     return { ok: response.ok, skipped: false };
   } catch {
     return { ok: false, skipped: false };

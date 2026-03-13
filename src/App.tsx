@@ -479,16 +479,24 @@ export default function HCASCDiagnosticQuiz() {
     if (failed.length) console.warn("HCASC answer-matching sanity checks failed", failed);
   }, []);
 
-  const buildPayload = (items: ResponseRecord[]) => ({
+  const buildPayload = (items: ResponseRecord[]) => {
+  const totalCorrect = items.filter((r) => r.correct).length;
+  const totalPassed = items.filter((r) => r.passed).length;
+  const attemptId = `${studentId || "no-id"}-${Date.now()}`;
+
+  return {
     generatedAt: new Date().toISOString(),
+    attemptId,
     studentName,
     studentId,
     totalQuestions: quiz.length,
-    totalCorrect: items.filter((r) => r.correct).length,
-    totalPassed: items.filter((r) => r.passed).length,
+    totalCorrect,
+    totalPassed,
+    accuracyPercent: quiz.length ? Math.round((totalCorrect / quiz.length) * 100) : 0,
     categoryBreakdown: groupByCategory(items),
     results: items,
-  });
+  };
+};
 
   const submitAnswer = (passed = false, autoAdvanced = false) => {
     if (!current) return;

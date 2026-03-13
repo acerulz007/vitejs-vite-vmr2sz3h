@@ -156,24 +156,68 @@ function tokenSort(text: string): string {
   return normalize(text).split(" ").filter(Boolean).sort().join(" ");
 }
 
-function acceptableAnswer(userInput: string, acceptedAnswers: string[]) {
+function buildAliasAnswers(acceptedAnswers: string[], prompt?: string): string[] {
+  const aliasSet = new Set(acceptedAnswers);
+  const normalizedPrompt = normalize(prompt || "");
+
+  const explicitAliases: Record<string, string[]> = {
+    "UNITED KINGDOM": ["ENGLAND"],
+    "UK": ["ENGLAND"],
+    "GREAT BRITAIN": ["ENGLAND"],
+    "BRITAIN": ["ENGLAND"],
+  };
+
+  for (const answer of acceptedAnswers) {
+    const norm = normalize(answer);
+    const aliases = explicitAliases[norm] || [];
+    for (const alias of aliases) aliasSet.add(alias);
+  }
+
+  if (normalizedPrompt.includes("AMENDMENT")) {
+    for (const answer of acceptedAnswers) {
+      const norm = normalize(answer);
+      if (norm.endsWith(" AMENDMENT")) {
+        aliasSet.add(norm.replace(/ AMENDMENT$/, ""));
+      }
+    }
+  }
+
+  if (normalizedPrompt.includes("WAR")) {
+    for (const answer of acceptedAnswers) {
+      const norm = normalize(answer);
+      if (norm.endsWith(" WAR")) {
+        aliasSet.add(norm.replace(/ WAR$/, ""));
+      }
+    }
+  }
+
+  return Array.from(aliasSet);
+}
+
+function acceptableAnswer(userInput: string, acceptedAnswers: string[], prompt?: string) {
   const raw = normalize(userInput);
   if (!raw) return { correct: false, matched: null as string | null, reason: "blank" as MatchReason };
-  for (const ans of acceptedAnswers) {
+
+  const expandedAnswers = buildAliasAnswers(acceptedAnswers, prompt);
+
+  for (const ans of expandedAnswers) {
     const normAns = normalize(ans);
     if (raw === normAns) return { correct: true, matched: ans, reason: "exact" as MatchReason };
     if (tokenSort(raw) === tokenSort(normAns)) return { correct: true, matched: ans, reason: "token-sort" as MatchReason };
-    if (normAns.includes(raw) && raw.length >= 4) return { correct: true, matched: ans, reason: "contained" as MatchReason };
-    if (raw.includes(normAns) && normAns.length >= 4) return { correct: true, matched: ans, reason: "expanded" as MatchReason };
+    if (normAns.includes(raw) && raw.length >= 3) return { correct: true, matched: ans, reason: "contained" as MatchReason };
+    if (raw.includes(normAns) && normAns.length >= 3) return { correct: true, matched: ans, reason: "expanded" as MatchReason };
+
     const distance = levenshtein(raw, normAns);
     const maxLen = Math.max(raw.length, normAns.length);
     const ratio = distance / Math.max(maxLen, 1);
     const allow = maxLen <= 5 ? 0 : maxLen <= 8 ? 1 : maxLen <= 14 ? 2 : 3;
-    if (distance <= allow || ratio <= 0.12) return { correct: true, matched: ans, reason: "fuzzy" as MatchReason };
+    if (distance <= allow || ratio <= 0.12) {
+      return { correct: true, matched: ans, reason: "fuzzy" as MatchReason };
+    }
   }
+
   return { correct: false, matched: null as string | null, reason: "no-match" as MatchReason };
 }
-
 function groupByCategory(results: ResponseRecord[]): Record<string, CategoryStats> {
   const grouped: Record<string, CategoryStats> = {};
   for (const item of results) {
@@ -214,10 +258,12 @@ const MATCH_TEST_CASES = [
   { input: "", accepted: ["MOZART"], expect: false },
   { input: "Mozrt", accepted: ["MOZART"], expect: false },
   { input: "", accepted: ["JAPAN"], expect: false },
+  { input: "1st", accepted: ["1ST AMENDMENT", "FIRST AMENDMENT"], prompt: "1962's Engel v Vitale was the 1st in a series of cases upholding the separation of church and state delineated in which Amendment?", expect: true },
+{ input: "England", accepted: ["UNITED KINGDOM", "UK", "GREAT BRITAIN", "BRITAIN"], prompt: "What nation is headquarters of GlaxoSmithKline and Harrod's?", expect: true },
 ];
 
 function runMatchSanityChecks() {
-  return MATCH_TEST_CASES.map((t) => ({ ...t, actual: acceptableAnswer(t.input, t.accepted).correct }));
+  return MATCH_TEST_CASES.map((t) => ({ ...t, actual: acceptableAnswer(t.input, t.accepted, (t as { prompt?: string }).prompt).correct}));
 }
 
 const styles = {
@@ -450,7 +496,7 @@ export default function HCASCDiagnosticQuiz() {
     const treatAsPass = passed && !hasTypedResponse;
     const evaluation = treatAsPass
       ? { correct: false, matched: null as string | null, reason: (autoAdvanced ? "timed-out" : "passed") as MatchReason }
-      : acceptableAnswer(input, current.answers);
+: acceptableAnswer(input, current.answers, current.prompt);
     const record: ResponseRecord = {
       id: current.id,
       category: current.category,

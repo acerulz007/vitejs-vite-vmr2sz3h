@@ -607,7 +607,7 @@ export default function HCASCDiagnosticQuiz() {
           <div style={styles.card}>
             <div style={styles.cardHeader}>
               <h2 style={styles.sectionTitle}>Before you begin</h2>
-              <p style={styles.sectionText}>This plain React version keeps the same overall look but removes the extra UI dependencies that made setup harder in Vite.</p>
+              <p style={styles.sectionText}>This is a diagnostic test so please attempt to answer each question. You can press the enter key to advance.</p>
             </div>
             <div style={styles.cardBody}>
               <div style={styles.statsGrid}>
@@ -626,7 +626,7 @@ export default function HCASCDiagnosticQuiz() {
                 </div>
               </div>
               <div style={{ ...styles.statBox, color: "#475569", lineHeight: 1.6 }}>
-                Each question advances automatically after 12 seconds. Students can also pass early. If time expires, any text already typed into the answer box will still be graded. Results can be exported as JSON and can be auto-sent to Google Sheets once the webhook URL is configured.
+                Each question advances automatically after 12 seconds. Students can also pass early. If time expires, any text already typed into the answer box will still be graded. Results will be exported as JSON and will be auto-sent to Google Sheets.
               </div>
               <div style={styles.buttonRow}>
                 <button type="button" onClick={startQuiz} disabled={!studentName.trim() && !studentId.trim()} style={{ ...styles.primaryButton, opacity: !studentName.trim() && !studentId.trim() ? 0.5 : 1, cursor: !studentName.trim() && !studentId.trim() ? "not-allowed" : "pointer" }}>Start Diagnostic</button>
